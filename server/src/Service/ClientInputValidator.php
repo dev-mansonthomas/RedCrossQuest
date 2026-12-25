@@ -70,7 +70,7 @@ class ClientInputValidator
     $validator = Validation::createValidator();
 
     $validators = [
-      new Length(['max' => $maxLength])
+      new Length(max: $maxLength)
     ];
 
     if($notNull)
@@ -80,12 +80,12 @@ class ClientInputValidator
 
     if($validationType == ClientInputValidator::$EMAIL_VALIDATION)
     {
-      $validators[] = new Email(['mode' => 'strict']);
+      $validators[] = new Email(mode: Email::VALIDATION_MODE_STRICT);
     }
 
     if($validationType == ClientInputValidator::$UUID_VALIDATION)
     {
-      $validators[] = new Uuid(['strict' => true]);
+      $validators[] = new Uuid(strict: true);
     }
 
     $violations = $validator->validate($inputValue, $validators);
@@ -134,7 +134,7 @@ class ClientInputValidator
     $validator = Validation::createValidator();
 
     $validators = [
-      new Type(['type' => 'numeric'])
+      new Type(type: 'numeric')
     ];
 
     if($notNull)
@@ -142,14 +142,7 @@ class ClientInputValidator
       $validators[] = new NotBlank();
     }
 
-    $rangeCheck = ['min'=>0];
-
-    if($maxValue > 0)
-    {
-      $rangeCheck['max'] = $maxValue;
-    }
-
-    $validators[] = new Range($rangeCheck);
+    $validators[] = new Range(min: 0, max: $maxValue > 0 ? $maxValue : null);
 
 
     $violations = $validator->validate($inputValue, $validators);
@@ -202,7 +195,7 @@ class ClientInputValidator
     $validator = Validation::createValidator();
 
     $validators = [
-      new IdenticalTo(['value' => 'true'])
+      new IdenticalTo(value: 'true')
     ];
 
     $violations = $validator->validate($inputValue, $validators);
@@ -216,7 +209,7 @@ class ClientInputValidator
     $validator = Validation::createValidator();
 
     $validators = [
-      new IdenticalTo(['value' => 'false'])
+      new IdenticalTo(value: 'false')
     ];
 
     $violations = $validator->validate($inputValue, $validators);
