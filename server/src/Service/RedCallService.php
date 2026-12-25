@@ -32,7 +32,7 @@ class RedCallService
         // Base URI is used with relative requests
         'base_uri' => $this->settings['base_uri'],
         // You can set any number of default request options.
-        'timeout'  => $this->settings['timeout'],
+        'timeout'  => (float) $this->settings['timeout'],
       ]
     );
   }

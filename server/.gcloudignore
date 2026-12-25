@@ -18,6 +18,7 @@ templates
 complete-sync.sh
 selective-sync.sh
 test.php
+bin/smoke-check.php
 
 # PHP Composer dependencies:
 /vendor/

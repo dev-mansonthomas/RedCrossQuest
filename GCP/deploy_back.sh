@@ -106,20 +106,23 @@ sed -i '' -e 's/host: *localhost/host: host.docker.internal/g'    server/phinx.y
 command -v docker >/dev/null || { echo "Docker CLI not found on PATH"; exit 1; }
 docker compose version >/dev/null 2>&1 || { echo "Docker Compose v2 required"; exit 1; }
 
-# Ensure the image exists (first run builds it)
-docker compose build php-fpm
+# Ensure the image exists (first run builds it). --pull picks up the latest PHP
+# patch release of the base image (security fixes) instead of the cached one.
+docker compose build --pull php-fpm
 
 #DB Migration
 # --no-deps: don't start the local MariaDB, we target the Cloud SQL proxy.
-# Composer install is needed once; it's idempotent afterwards.
+# Composer install always runs : vendor/ must match composer.lock (idempotent).
+# check:smoke exercises the third-party libraries offline before anything ships.
 # check:routes asserts the fail-fast allowlist in public/rest/index.php is in
 # sync with server/src/routes/*.php - drift would cause prod 404s on real APIs.
 docker compose run --rm --no-deps \
     -w /app/server \
     php-fpm bash -lc '
         set -e
-        [[ -d vendor ]] || composer install --no-interaction --no-progress
+        composer install --no-interaction --no-progress
         composer check:routes
+        composer check:smoke
         bash regenerate-php-di-cache.sh
         php vendor/bin/phinx migrate -c /app/server/phinx.yml -e rcq-'"${COUNTRY}"'-'"${ENV}"'
     '

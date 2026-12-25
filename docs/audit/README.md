@@ -20,7 +20,8 @@ Ajouté dans `server/composer.json` (section `require-dev`) :
 ```bash
 composer phpstan          # PHPStan niveau 5 sur src/ + public/ avec phpVersion=80500
 composer phpcs:compat     # PHPCompatibility testVersion=8.5
-composer audit:php85      # enchaîne les deux
+composer check:smoke      # exerce hors ligne le code qui dépend des librairies (à lancer après toute montée de version)
+composer audit:php85      # enchaîne phpstan, phpcs:compat, check:routes et check:smoke
 ```
 
 Les hooks `post-install-cmd` / `post-update-cmd` reconfigurent automatiquement `installed_paths` de `phpcs` vers `vendor/phpcompatibility/php-compatibility` après un `composer install`.
